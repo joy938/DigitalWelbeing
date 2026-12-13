@@ -24,6 +24,25 @@ import android.widget.Toast
 
 class MainActivity : Activity() {
 
+
+    private var isLightTheme = false
+    private fun cPage() = if (isLightTheme) "#F8FAFC" else "#0B1320"
+    private fun cCard() = if (isLightTheme) "#FFFFFF" else "#131E30"
+    private fun cSub() = if (isLightTheme) "#F1F5F9" else "#0F172A"
+    private fun cDeep() = if (isLightTheme) "#E2E8F0" else "#0B1320"
+    private fun cStroke() = if (isLightTheme) "#CBD5E1" else "#24324A"
+    private fun cText() = if (isLightTheme) "#0F172A" else "#F8FAFC"
+    private fun cSubText() = if (isLightTheme) "#475569" else "#94A3B8"
+    private fun cBody() = if (isLightTheme) "#334155" else "#CBD5E1"
+    private fun cGreen() = if (isLightTheme) "#16A34A" else "#4ADE80"
+    private fun cRed() = if (isLightTheme) "#DC2626" else "#F87171"
+    private fun cRedSoft() = if (isLightTheme) "#B91C1C" else "#FCA5A5"
+
+    private fun toggleTheme() {
+        getSharedPreferences("theme_prefs", Context.MODE_PRIVATE).edit().putBoolean("is_light", !isLightTheme).apply()
+        recreate()
+    }
+
     private lateinit var permCard: LinearLayout
     private lateinit var mainContent: LinearLayout
 
@@ -38,6 +57,8 @@ class MainActivity : Activity() {
     private lateinit var appListContainer: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        isLightTheme = getSharedPreferences("theme_prefs", Context.MODE_PRIVATE).getBoolean("is_light", false)
+        setTheme(if (isLightTheme) android.R.style.Theme_DeviceDefault_Light_NoActionBar else android.R.style.Theme_DeviceDefault_NoActionBar)
         super.onCreate(savedInstanceState)
         buildUi()
     }
@@ -70,7 +91,7 @@ class MainActivity : Activity() {
             else -> "গতকালের সমান"
         }
         tvCompareYesterday.setTextColor(
-            Color.parseColor(if (diffMin <= 0) "#4ADE80" else "#FBBF24")
+            Color.parseColor(if (diffMin <= 0) cGreen() else if (isLightTheme) "#D97706" else "#FBBF24")
         )
 
         tvUnlocks.text = "${r.unlocksToday} বার"
@@ -96,7 +117,7 @@ class MainActivity : Activity() {
         appListContainer.removeAllViews()
         val maxAppMs = r.appList.firstOrNull()?.durationMs?.coerceAtLeast(1L) ?: 1L
         if (r.appList.isEmpty()) {
-            appListContainer.addView(makeText("আজ এখনো কোনো অ্যাপ ব্যবহারের তথ্য নেই।", 12.5f, "#94A3B8"))
+            appListContainer.addView(makeText("আজ এখনো কোনো অ্যাপ ব্যবহারের তথ্য নেই।", 12.5f, cSubText()))
             return
         }
 
@@ -108,7 +129,7 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                background = roundBg("#0F172A", 14, if (overLimit) "#EF4444" else "#1E293B")
+                background = roundBg(cSub(), 14, if (overLimit) "#EF4444" else cStroke())
                 setPadding(dp(10), dp(10), dp(12), dp(10))
                 setOnClickListener { showAppLimitDialog(app) }
             }
@@ -126,10 +147,10 @@ class MainActivity : Activity() {
             }
             val limBadge = if (appLimMin > 0) " (লিমিট ${appLimMin} মি.)" else ""
             topLine.addView(
-                makeText(app.label + limBadge, 13f, if (overLimit) "#FCA5A5" else "#F8FAFC", bold = true),
+                makeText(app.label + limBadge, 13f, if (overLimit) cRedSoft() else cText(), bold = true),
                 LinearLayout.LayoutParams(0, -2, 1f)
             )
-            topLine.addView(makeText(UsageRepo.formatDuration(app.durationMs), 12.5f, if (overLimit) "#F87171" else "#4ADE80", bold = true))
+            topLine.addView(makeText(UsageRepo.formatDuration(app.durationMs), 12.5f, if (overLimit) cRed() else cGreen(), bold = true))
 
             val bar = ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal).apply {
                 max = 100
@@ -174,7 +195,7 @@ class MainActivity : Activity() {
     }
 
     private fun buildUi() {
-        val scroll = ScrollView(this).apply { setBackgroundColor(Color.parseColor("#0B1320")) }
+        val scroll = ScrollView(this).apply { setBackgroundColor(Color.parseColor(cPage())) }
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(26), dp(16), dp(26))
@@ -185,27 +206,38 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        head.addView(makeText("💚 Digital Wellbeing", 21f, "#F8FAFC", bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        head.addView(makeText("💚 Digital Wellbeing", 21f, cText(), bold = true), LinearLayout.LayoutParams(0, -2, 1f))
+        val btnTheme = Button(this).apply {
+            text = if (isLightTheme) "🌙" else "☀️"
+            textSize = 13f
+            isAllCaps = false
+            setTextColor(Color.parseColor(cText()))
+            background = roundBg(cCard(), 10, cStroke())
+            minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
+            setPadding(dp(9), dp(6), dp(9), dp(6))
+            setOnClickListener { toggleTheme() }
+        }
+        head.addView(btnTheme, LinearLayout.LayoutParams(-2, -2).apply { rightMargin = dp(6) })
         val btnRef = Button(this).apply {
             text = "রিফ্রেশ"
             textSize = 11.5f
             isAllCaps = false
-            setTextColor(Color.parseColor("#4ADE80"))
-            background = roundBg("#131E30", 10, "#24324A")
+            setTextColor(Color.parseColor(cGreen()))
+            background = roundBg(cCard(), 10, cStroke())
             minWidth = 0; minimumWidth = 0; minHeight = 0; minimumHeight = 0
             setPadding(dp(10), dp(6), dp(10), dp(6))
             setOnClickListener { refreshDashboard() }
         }
         head.addView(btnRef)
         root.addView(head)
-        root.addView(makeText("ব্যাকগ্রাউন্ড ছাড়াই ফোনের আসল স্ক্রিন টাইম ও আনলক হিসাব", 11.5f, "#94A3B8").apply {
+        root.addView(makeText("ব্যাকগ্রাউন্ড ছাড়াই ফোনের আসল স্ক্রিন টাইম ও আনলক হিসাব", 11.5f, cSubText()).apply {
             setPadding(0, dp(3), 0, dp(14))
         })
 
         // Permission Card
         permCard = cardLayout().apply { gravity = Gravity.CENTER_HORIZONTAL }
-        permCard.addView(makeText("Usage Access অনুমতি প্রয়োজন", 16f, "#F8FAFC", bold = true))
-        permCard.addView(makeText("অ্যাপ ব্যবহারের সময় ও আনলক সংখ্যা দেখাতে সেটিংস থেকে Digital Wellbeing-এর Usage Access চালু করুন।", 12.5f, "#94A3B8").apply {
+        permCard.addView(makeText("Usage Access অনুমতি প্রয়োজন", 16f, cText(), bold = true))
+        permCard.addView(makeText("অ্যাপ ব্যবহারের সময় ও আনলক সংখ্যা দেখাতে সেটিংস থেকে Digital Wellbeing-এর Usage Access চালু করুন।", 12.5f, cSubText()).apply {
             gravity = Gravity.CENTER
             setPadding(0, dp(6), 0, dp(14))
         })
@@ -235,11 +267,11 @@ class MainActivity : Activity() {
 
         // Today Hero Card
         val heroCard = cardLayout()
-        heroCard.addView(makeText("আজকের মোট স্ক্রিন টাইম", 12.5f, "#94A3B8"))
-        tvTodayTime = makeText("0 মিনিট", 34f, "#4ADE80", bold = true).apply {
+        heroCard.addView(makeText("আজকের মোট স্ক্রিন টাইম", 12.5f, cSubText()))
+        tvTodayTime = makeText("0 মিনিট", 34f, cGreen(), bold = true).apply {
             setPadding(0, dp(4), 0, dp(2))
         }
-        tvCompareYesterday = makeText("হিসাব হচ্ছে...", 12.5f, "#94A3B8")
+        tvCompareYesterday = makeText("হিসাব হচ্ছে...", 12.5f, cSubText())
         heroCard.addView(tvTodayTime)
         heroCard.addView(tvCompareYesterday)
 
@@ -250,19 +282,19 @@ class MainActivity : Activity() {
         }
         val unlockBox = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            background = roundBg("#0B1320", 12, "#1E293B")
+            background = roundBg(cDeep(), 12, cStroke())
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
-        unlockBox.addView(makeText("ফোন আনলক", 11f, "#94A3B8"))
-        tvUnlocks = makeText("0 বার", 15f, "#F8FAFC", bold = true)
+        unlockBox.addView(makeText("ফোন আনলক", 11f, cSubText()))
+        tvUnlocks = makeText("0 বার", 15f, cText(), bold = true)
         unlockBox.addView(tvUnlocks)
 
         tvDailyLimitBtn = Button(this).apply {
             text = "টার্গেট: ৩ ঘণ্টা"
             textSize = 12f
             isAllCaps = false
-            setTextColor(Color.parseColor("#E2E8F0"))
-            background = roundBg("#0B1320", 12, "#16A34A")
+            setTextColor(Color.parseColor(cText()))
+            background = roundBg(cDeep(), 12, "#16A34A")
             setPadding(dp(12), dp(12), dp(12), dp(12))
             setOnClickListener { showDailyLimitDialog() }
         }
@@ -273,10 +305,10 @@ class MainActivity : Activity() {
 
         // Weekly Chart Card
         val weekCard = cardLayout()
-        weekCard.addView(makeText("📊 গত ৭ দিনের ব্যবহার", 14f, "#F8FAFC", bold = true))
-        weeklyChart = WeeklyBarView(this)
+        weekCard.addView(makeText("📊 গত ৭ দিনের ব্যবহার", 14f, cText(), bold = true))
+        weeklyChart = WeeklyBarView(this).apply { setLightTheme(isLightTheme) }
         weekCard.addView(weeklyChart, LinearLayout.LayoutParams(-1, dp(125)).apply { topMargin = dp(10) })
-        tvTimeOfDay = makeText("", 11.5f, "#CBD5E1").apply {
+        tvTimeOfDay = makeText("", 11.5f, cBody()).apply {
             setPadding(0, dp(10), 0, 0)
         }
         weekCard.addView(tvTimeOfDay)
@@ -284,7 +316,7 @@ class MainActivity : Activity() {
 
         // App Usage List Card
         val appsCard = cardLayout()
-        appsCard.addView(makeText("📱 অ্যাপ অনুযায়ী সময় (ট্যাপ করে লিমিট সেট)", 13.5f, "#F8FAFC", bold = true))
+        appsCard.addView(makeText("📱 অ্যাপ অনুযায়ী সময় (ট্যাপ করে লিমিট সেট)", 13.5f, cText(), bold = true))
         appListContainer = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         appsCard.addView(appListContainer, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(10) })
         mainContent.addView(appsCard)
@@ -296,7 +328,7 @@ class MainActivity : Activity() {
 
     private fun cardLayout(): LinearLayout = LinearLayout(this).apply {
         orientation = LinearLayout.VERTICAL
-        background = roundBg("#131E30", 18, "#24324A")
+        background = roundBg(cCard(), 18, cStroke())
         setPadding(dp(15), dp(15), dp(15), dp(15))
     }
 
@@ -329,6 +361,14 @@ class MainActivity : Activity() {
             color = Color.parseColor("#E2E8F0")
             textSize = 24f
             textAlign = Paint.Align.CENTER
+        }
+
+        fun setLightTheme(light: Boolean) {
+            bgPaint.color = Color.parseColor(if (light) "#F1F5F9" else "#0B1320")
+            textPaint.color = Color.parseColor(if (light) "#475569" else "#94A3B8")
+            valPaint.color = Color.parseColor(if (light) "#0F172A" else "#E2E8F0")
+            todayBarPaint.color = Color.parseColor(if (light) "#22C55E" else "#4ADE80")
+            invalidate()
         }
 
         fun setDays(list: List<DayTotal>) {
