@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Left bright green heart/person half -->
+    <path
+        android:fillColor="#4ADE80"
+        android:pathData="M54,46 C46,35 31,37 31,50 C31,63 45,73 54,81 L54,46 Z" />
+    <!-- Right deeper green heart/person half -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M54,46 C62,35 77,37 77,50 C77,63 63,73 54,81 L54,46 Z" />
+    <!-- Top center green head dot -->
+    <path
+        android:fillColor="#16A34A"
+        android:pathData="M54,26 A7.5,7.5 0 1,0 54,41 A7.5,7.5 0 1,0 54,26 Z" />
+</vector>
